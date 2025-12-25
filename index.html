@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Our Eternal Story — Dec 25</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --deep-blue:rgba(0,15,40,.95);
+  --neon-blue:#0077ff;
+  --gold:#ffd700;
+  --white:#fff;
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  touch-action: manipulation;
+}
+
+body{
+  background:#000;
+  font-family:'Poppins',sans-serif;
+  color:var(--white);
+  overflow:hidden;
+  width:100vw;
+  height:100dvh;
+}
+
+/* ===== TRANSITION OVERLAY ===== */
+#fade-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 5s ease-in-out; 
+}
+.fade-active { opacity: 1 !important; pointer-events: all !important; }
+
+.title-icon {
+  font-size: 40px;
+  margin-bottom: 20px;
+  animation: heartBeat 1.2s infinite;
+  display: block;
+}
+@keyframes heartBeat {
+  0%, 70%, 100% { transform: scale(1); }
+  14%, 42% { transform: scale(1.3); }
+}
+
+#main-bg{
+  position:fixed;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  transition:background-image 1.2s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
+  transform:translateZ(0);
+  z-index:1;
+}
+#main-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.5);
+  z-index:2;
+}
+
+.screen{
+  position:fixed;
+  inset:0;
+  display:none;
+  opacity:0;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  transition:opacity 0.8s ease-in-out;
+  z-index:10;
+}
+.active-screen{display:flex;opacity:1}
+
+#title-screen h1{
+  font-family:'Press Start 2P';
+  font-size:16px;
+  line-height:2.5;
+  margin-bottom:50px;
+  text-align:center;
+}
+
+#dialog-container{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:85%;
+  max-width:450px;
+  z-index:100;
+  pointer-events:none; 
+}
+.ff-box{
+  background:var(--deep-blue);
+  border:2px solid var(--white);
+  border-radius:20px;
+  padding:30px;
+  text-align:center;
+  box-shadow:0 0 40px rgba(0,0,0,.9);
+  backdrop-filter:blur(10px);
+  pointer-events: auto; 
+}
+#speaker-name{
+  font-family:'Press Start 2P';
+  font-size:10px;
+  color:var(--gold);
+  margin-bottom:15px;
+}
+#dialog-text{
+  font-family:'Press Start 2P';
+  font-size:9px;
+  line-height:2.2;
+}
+
+.sprite-box{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:5;
+}
+.char-sprite{
+  position:absolute;
+  bottom:-30px;
+  width:160px;
+  opacity:0;
+  transition:all .6s cubic-bezier(.175,.885,.32,1.275);
+}
+.char-sprite.active{opacity:.8;bottom:0}
+.char-sprite.talking{
+  opacity:1;
+  transform:scale(1.08);
+  filter:brightness(1.1) drop-shadow(0 0 15px var(--neon-blue));
+}
+
+#chapter-layer{
+  position:fixed;
+  inset:0;
+  background:#000;
+  z-index:500;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:40px;
+}
+.chapter-title{
+  font-family:'Press Start 2P';
+  font-size:14px;
+  color:var(--gold);
+  margin-bottom:20px;
+}
+.chapter-desc{
+  font-size:14px;
+  opacity:.8;
+  line-height:1.8;
+  font-style:italic;
+}
+
+.btn-elegant{
+  background:rgba(255,255,255,.1);
+  border:1px solid var(--white);
+  color:var(--white);
+  padding:15px 25px;
+  font-family:'Press Start 2P';
+  font-size:8px;
+  border-radius:50px;
+  cursor:pointer;
+  width:100%;
+}
+
+.custom-select {
+  background: var(--deep-blue);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  padding: 10px;
+  border-radius: 10px;
+  font-family: 'Press Start 2P';
+  font-size: 10px;
+  width: 100%;
+  margin-top: 15px;
+}
+
+#credits-screen{
+  background:#000;
+  z-index:600;
+  overflow:hidden;
+}
+#credits-scroll{
+  position:absolute;
+  width:100%;
+  top:100%;
+  text-align:center;
+}
+.credit-sec{margin-bottom:120px}
+.credit-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  width:80%;
+  margin:20px auto;
+}
+.credit-img{
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  border:1px solid #333;
+}
+
+#wrapped-screen{
+  background:linear-gradient(135deg,#000c1a,#002d5a);
+  z-index:700;
+  padding:30px;
+  overflow-y:auto;
+}
+.wrapped-header{
+  border-left:4px solid var(--gold);
+  padding-left:15px;
+  margin-bottom:30px;
+}
+#wrapper-date-main{
+  font-size:22px;
+  font-weight:800;
+  color:var(--gold);
+}
+#wrapper-countdown{
+  margin-top:8px;
+  font-size:12px;
+  opacity:.7;
+}
+.photo-grid-wrapped{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:20px;
+}
+.photo-grid-wrapped img{
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  border-radius:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="fade-overlay"></div>
+
+<div id="main-bg"></div>
+<div id="main-overlay"></div>
+
+<audio id="bgm-game" loop src="audio/gameplay.mp3"></audio>
+<audio id="bgm-ending" loop src="audio/ending.mp3"></audio>
+<audio id="sfx-click" src="audio/button.mp3"></audio>
+
+<div id="title-screen" class="screen active-screen">
+  <div class="title-icon">❤️</div>
+  <h1>OUR ETERNAL<br>STORY</h1>
+  <button class="btn-elegant" style="width:220px" onclick="startJourney()">BEGIN STORY</button>
+</div>
+
+<div id="game-screen" class="screen" onclick="nextAction()">
+  <div class="sprite-box">
+    <img id="char-you" src="assets/you.png" class="char-sprite" style="left:0">
+    <img id="char-her" src="assets/her.png" class="char-sprite" style="right:0">
+  </div>
+  <div id="dialog-container">
+    <div class="ff-box">
+      <div id="speaker-name"></div>
+      <div id="dialog-text"></div>
+      <div id="proposal-options" style="display:none;margin-top:25px">
+        <button id="btn-yes" class="btn-elegant" onclick="event.stopPropagation(); acceptLove()">YES, I DO ❤️</button>
+        <button id="btn-no" class="btn-elegant" onclick="event.stopPropagation()">NO</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="chapter-layer" onclick="exitChapter()">
+  <div id="cap-title" class="chapter-title"></div>
+  <div id="cap-desc" class="chapter-desc"></div>
+  <p style="margin-top:40px;font-size:8px;opacity:.4">[ TAP ANYWHERE TO CONTINUE ]</p>
+</div>
+
+<div id="final-letter" class="screen" onclick="startMovieCredits()">
+  <div class="ff-box">
+    <h3 style="color:var(--gold);margin-bottom:20px">A Letter For You</h3>
+    <p id="letter-msg" style="font-size:13px;line-height:2.2"></p>
+    <p style="margin-top:30px;font-size:9px;opacity:.5">(Tap anywhere to watch memories)</p>
+  </div>
+</div>
+
+<div id="credits-screen" class="screen">
+  <div id="credits-scroll">
+    <div class="credit-sec">
+      <p style="color:var(--gold);font-size:10px">DIRECTED & WRITTEN BY</p>
+      <h2 style="font-size:24px">Your Name</h2>
+    </div>
+    <div class="credit-sec">
+      <p style="color:var(--gold);font-size:10px">MEMORABLE LOCATIONS</p>
+      <div class="credit-grid" id="grid-locations"></div>
+    </div>
+    <div class="credit-sec">
+      <p style="color:var(--gold);font-size:10px">OTHER MEMORIES</p>
+      <div class="credit-grid" id="grid-others" style="grid-template-columns:repeat(3,1fr)"></div>
+    </div>
+    <h1 style="font-family:'Press Start 2P';color:var(--gold);margin-top:100px;">THE END</h1>
+    <p style="margin-top:20px; opacity:0.5; font-size:10px">Loading your wrapped...</p>
+  </div>
+</div>
+
+<div id="wrapped-screen" class="screen">
+  <div class="wrapped-header">
+    <p style="font-size:10px;letter-spacing:2px">THE JOURNEY OF US</p>
+    <div id="wrapper-date-main"></div>
+    <div id="wrapper-countdown"></div>
+    <p style="font-style:italic;opacity:.7;margin-top:10px">"A thousand miles began with a single 'Hi'."</p>
+  </div>
+
+  <select id="year-select" class="custom-select" onchange="handleYearChange(this.value)">
+    <option value="2025">YEAR: 2025</option>
+    <option value="2026">YEAR: 2026 (Locked)</option>
+    <option value="2027">YEAR: 2027 (Locked)</option>
+  </select>
+
+  <div class="photo-grid-wrapped" id="wrapped-photos"></div>
+
+  <div style="display:flex;gap:10px;margin-top:30px;width:100%">
+    <button class="btn-elegant" onclick="shareStory()" style="flex:2;background:var(--gold);color:#000">SHARE STORY</button>
+    <button class="btn-elegant" onclick="location.reload()" style="flex:1">REPLAY</button>
+  </div>
+</div>
+
+<script>
+const ANNIVERSARY="2025-12-25";
+
+/* ================= JALAN CERITA LENGKAP ================= */
+const TIMELINE=[
+{type:"chapter", title:"BAB 1", desc:"Awal Mula."},
+{bg:"assets/campus.jpg", speaker:"You", text:"Lu pada udah kerjain AKD?", char:"you"},
+{bg:"assets/campus.jpg", speaker:"Her", text:"Belom nih emang lu udah?", char:"her"},
+{bg:"assets/campus.jpg", speaker:"You", text:"Udah si gw, cuman gatau ni udah bener atau belom", char:"you"},
+{bg:"assets/campus.jpg", speaker:"You", text:"Btw gw boleh bagi air ga?", char:"you"},
+{bg:"assets/campus.jpg", speaker:"Her", text:"Nih minum aja", char:"her"},
+{bg:"assets/campus.jpg", speaker:"You", text:"Dikokop gapapa nih?", char:"you"},
+{bg:"assets/campus.jpg", speaker:"Her", text:"Minum aja, ribet lu.", char:"her"},
+
+{type:"chapter", title:"BAB 2", desc:"Berawal bagi minum hingga curhat."},
+{bg:"assets/chat.jpeg", speaker:"You", text:"TUMBEN FAST RESPON LU TITAN, LAGI KENAPA?", char:"you"},
+{bg:"assets/chat.jpeg", speaker:"Her", text:"Galau gue", char:"her"},
+{bg:"assets/chat.jpeg", speaker:"You", text:"Tp jujur leen, Lu pernah galau?", char:"you"},
+{bg:"assets/chat.jpeg", speaker:"Her", text:"Pake nanya", char:"her"},
+{bg:"assets/chat.jpeg", speaker:"You", text:"Soalnya penasaran anjir len dri lu pacaran ae kek loh? Apalagi galau kek heh?", char:"you"},
+{bg:"assets/chat.jpeg", speaker:"Her", text:"ga u pda ga temen smk gue semua kaget gue pacaran,nape dah", char:"her"},
+{bg:"assets/chat.jpeg", speaker:"Her", text:"U galau pernah ric? Keknya hidup u happy kali", char:"her"},
+{bg:"assets/chat.jpeg", speaker:"You", text:"GUA GALAU? SERINGLAH..... WKWKWKWKW", char:"you"},
+
+{type:"chapter", title:"BAB 3", desc:"Shareloc?"},
+{bg:"assets/chat1.jpeg", speaker:"You", text:"tiatiii senggg, sharelockkk", char:"you"},
+{bg:"assets/chat1.jpeg", speaker:"Her", text:"yehh kek apaan, 10 menit nyampe aman aja. ", char:"her"},
+{bg:"assets/chat1.jpeg", speaker:"Her", text:"Kek pacar beneran u yeh, Gue pacarin beneran u ", char:"her"},
+{bg:"assets/chat1.jpeg", speaker:"You", text:"jeeehhh, gausa aneh2. blok", char:"you"},
+{bg:"assets/chat1.jpeg", speaker:"Her", text:"Bukan pacar amjg, Sharelock. Gaushalah lag ya", char:"her"},
+{bg:"assets/chat1.jpeg", speaker:"You", text:"Share, gw liatin ", char:"you"},
+{bg:"assets/chat1.jpeg", speaker:"Her", text:"Gaasa paketan", char:"her"},
+{bg:"assets/chat1.jpeg", speaker:"You", text:"jeeh,adaaa. lunya ngecek gabener", char:"you"},
+{bg:"assets/chat1.jpeg", speaker:"Her", text:"KELAKUAN U NI YA ANJG", char:"her"},
+{bg:"assets/chat1.jpeg", speaker:"You", text:"bukan guaa, mana ada", char:"you"},
+{bg:"assets/chat1.jpeg", speaker:"Her", text:"itu kuota gue diisi jam 8.27 anjer, Yg tau kuota gue abis cuma u", char:"her"},
+{bg:"assets/chat1.jpeg", speaker:"You", text:"yaaaudaa iyaa itu guaaaa, sorryyy. cumaan gw maau tau jg lu kagaa kenapa-kenapa wee", char:"you"},
+
+{type:"chapter", title:"BAB 4", desc:"support?"},
+{bg:"assets/gift.jpeg", speaker:"You", text:"kabaarrr nyokaap gimanaaaa, amaaan kah?", char:"you"},
+{bg:"assets/gift.jpeg", speaker:"Her", text:"Qman, Lgi pasang infus lgi", char:"her"},
+{bg:"assets/gift.jpeg", speaker:"You", text:"perkiraan balik kapaan?", char:"you"},
+{bg:"assets/gift.jpeg", speaker:"Her", text:"Ni bmtr lgii, Makasih ya dah nungguin", char:"her"},
+{bg:"assets/gift.jpeg", speaker:"Her", text:"BTW U NUNGGU DI PARKIRAN DRI KAPAN", char:"her"},
+{bg:"assets/gift.jpeg", speaker:"You", text:"gatau wkwkwkwkw", char:"you"},
+
+
+{type:"chapter", title:"BAB 5", desc:"First date?"},
+{bg:"assets/mkg.jpeg", speaker:"You", text:"Feel Matcha, Timezone, nonton final destination dan kejadian ga terduga yaitu kamu haid.", char:"you"},
+{bg:"assets/mkg.jpeg", speaker:"You", text:"Hari itu, aku ga expect bahwa semua bakal terjadi.", char:"you"},
+{bg:"assets/mkg.jpeg", speaker:"You", text:"yang berawal ngasih oleh-oleh malah lanjut sampe date? wkwkwkwk", char:"you"},
+
+{type:"chapter", title:"BAB 6", desc:"Dukungan & Ikatan Keluarga."},
+{bg:"assets/cafe.png", speaker:"You", text:"Setelah kita deket dan ngobrol terbuka satu sama lain, lalu jujur tentang perasaan masing-masing", char:"you"},
+{bg:"assets/sanjit.jpeg", speaker:"You", text:"aku ga expect bisa ikut dalam acara keluarga kamu dari ultah mama, koko bahkan acara biasa hingga sakral", char:"you"},
+{bg:"assets/wedding.jpeg", speaker:"You", text:"Ya paling ga expect di acara sakral. Tapi itu salah satu trigger dimana diam-diam aku mulai membayangkan... masa depan kita.", char:"you"},
+
+
+{type:"chapter", title:"BAB 7", desc:"Desire."},
+{bg:"assets/love.jpg", speaker:"You", text:"Aku tau, kita sama-sama memiliki ketakutan untuk berpasangan karena latarbelakang yang telah terjadi", char:"you"},
+{bg:"assets/love.jpg", speaker:"You", text:"Banyak kekacauan ini berperang di kepalaku", char:"you"},
+{bg:"assets/love.jpg", speaker:"You", text:"Namun setelah banyak hal dan moment yang kita lalui, aku sadar.", char:"you"},
+{bg:"assets/love.jpg", speaker:"You", text:"Aku telah jatuh cinta kembali.", char:"you"},
+{bg:"assets/love.jpg", speaker:"You", text:"Pada kebaikan seperti menghargai keluarga, pasangan, teman, hingga cara pandang dan pola pikir.", char:"you"},
+{bg:"assets/love.jpg", speaker:"You", text:"ga expect aku bisa terbesit 'Hold this heart again and Make me whole again'", char:"you"},
+{bg:"assets/love.jpg", speaker:"You", text:"karena aku tak mau kehilanganmu, tapi aku ingin menjadi masa depanmu.", char:"you"},
+{bg:"assets/love.jpg", speaker:"You", text:"Jadi hari ini, di tanggal 25 Desember ini...", char:"you"},
+{bg:"assets/love.jpg", speaker:"You", text:"Maukah kamu menjadi pacar ku?", type:"proposal"}
+];
+
+let step=0, isTyping=false, typeInterval=null;
+const $ = (id) => document.getElementById(id);
+
+function startJourney(){
+  $("bgm-game").play().catch(()=>{});
+  $("title-screen").classList.remove("active-screen");
+  $("game-screen").classList.add("active-screen");
+  renderStep();
+}
+
+function nextAction(){
+  if(isTyping || TIMELINE[step].type === "proposal") return;
+  step++;
+  if(step < TIMELINE.length) renderStep();
+}
+
+function renderStep(){
+  const d = TIMELINE[step];
+  if(!d) return;
+  if(d.type === "chapter"){
+    $("cap-title").innerText = d.title;
+    $("cap-desc").innerText = d.desc;
+    $("chapter-layer").style.display = "flex";
+    setTimeout(() => $("chapter-layer").classList.add("active-screen"), 50);
+    return;
+  }
+  if(d.bg) $("main-bg").style.backgroundImage = `url('${d.bg}')`;
+  $("speaker-name").innerText = d.speaker || "";
+  [$("char-you"), $("char-her")].forEach(s => { if(s) s.classList.remove("active", "talking"); });
+  if(d.char === "you") {
+    $("char-you").classList.add("active", "talking");
+    $("char-her").classList.add("active");
+  } else if(d.char === "her") {
+    $("char-her").classList.add("active", "talking");
+    $("char-you").classList.add("active");
+  } else {
+    $("char-you").classList.add("active");
+    $("char-her").classList.add("active");
+  }
+  $("proposal-options").style.display = d.type === "proposal" ? "block" : "none";
+  if(d.type === "proposal") setupNaughtyBtn();
+  typeText(d.text || "");
+}
+
+function typeText(t){
+  isTyping = true; let i = 0;
+  const target = $("dialog-text");
+  target.innerHTML = "";
+  clearInterval(typeInterval);
+  typeInterval = setInterval(() => {
+    target.innerHTML = t.slice(0, i++);
+    if(i % 3 === 0) $("sfx-type").play().catch(()=>{});
+    if(i > t.length){ clearInterval(typeInterval); isTyping = false; }
+  }, 50);
+}
+
+function exitChapter(){
+  $("chapter-layer").classList.remove("active-screen");
+  setTimeout(() => { $("chapter-layer").style.display = "none"; nextAction(); }, 800);
+}
+
+function setupNaughtyBtn(){
+  const b = $("btn-no");
+  const move = (e) => {
+    e.stopPropagation();
+    b.style.position = "fixed";
+    b.style.left = Math.random() * 70 + 10 + "%";
+    b.style.top = Math.random() * 70 + 10 + "%";
+  };
+  b.onmouseover = move; b.ontouchstart = move;
+}
+
+function acceptLove(){
+  $("sfx-click").play();
+  $("bgm-game").pause();
+  $("game-screen").classList.remove("active-screen");
+  $("final-letter").classList.add("active-screen");
+  const msg = "Since the day we met, my world has been brighter.\nThank you for being my constant, my peace, and my home.\nThis is just the beginning of our forever.\nI love you.";
+  let i = 0;
+  const t = setInterval(() => {
+    $("letter-msg").innerHTML = msg.slice(0, i++).replace(/\n/g, "<br>");
+    if(i > msg.length) clearInterval(t);
+  }, 60);
+}
+
+function startMovieCredits(){
+  $("bgm-ending").play().catch(()=>{});
+  $("final-letter").classList.remove("active-screen");
+  $("credits-screen").classList.add("active-screen");
+  
+  const locs = $("grid-locations");
+  const others = $("grid-others");
+  locs.innerHTML = ""; others.innerHTML = "";
+  for(let i=1; i<=4; i++) locs.innerHTML += `<img src="assets/loc${i}.jpeg" class="credit-img" onerror="this.src='https://via.placeholder.com/150/000?text=Loc+${i}'">`;
+  for(let i=1; i<=6; i++) others.innerHTML += `<img src="assets/other${i}.jpeg" class="credit-img" onerror="this.src='https://via.placeholder.com/150/000?text=Mem+${i}'">`;
+  
+  const scrollAnim = $("credits-scroll").animate([{top:"100%"},{top:"-180%"}], {duration:25000, fill:"forwards"});
+  
+  scrollAnim.onfinish = () => {
+     $("fade-overlay").classList.add("fade-active"); 
+     setTimeout(() => {
+        showWrapped();
+        $("fade-overlay").classList.remove("fade-active");
+     }, 5000); 
+  };
+}
+
+function showWrapped(){
+  $("credits-screen").classList.remove("active-screen");
+  $("wrapped-screen").classList.add("active-screen");
+  const d = new Date(ANNIVERSARY);
+  $("wrapper-date-main").innerText = `${String(d.getDate()).padStart(2,'0')} - ${String(d.getMonth()+1).padStart(2,'0')} - ${d.getFullYear()}`;
+  const now = new Date();
+  const diff = Math.ceil((d - now) / (1000*60*60*24));
+  $("wrapper-countdown").innerText = diff > 0 ? `${diff} DAYS REMAINING` : "OUR DAY ❤️";
+  loadPhotos(2025);
+}
+
+function handleYearChange(year) {
+  if(parseInt(year) > new Date().getFullYear()) {
+    alert("This year is still locked! ❤️");
+    $("year-select").value = "2025";
+    return;
+  }
+  loadPhotos(year);
+}
+
+function loadPhotos(y){
+  const grid = $("wrapped-photos"); grid.innerHTML = "";
+  for(let i=1; i<=9; i++) grid.innerHTML += `<img src="photos/${y}/${i}.jpg" onerror="this.src='https://via.placeholder.com/150/000?text=Mem+${i}'">`;
+}
+
+function shareStory(){
+  if(navigator.share) navigator.share({title:"Our Story", text:"Journey of us ❤️", url:location.href});
+}
+</script>
+</body>
+</html>
